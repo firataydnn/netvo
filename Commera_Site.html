@@ -1058,8 +1058,9 @@ try{ window.NETVO_SB=(window.supabase&&window.supabase.createClient)?window.supa
         <div class="band" id="rBand">—</div>
         <div class="subm"><div><span data-i18n="ca_marj">Kâr marjı</span><b id="rMarj">%0</b></div><div><span data-i18n="ca_roi">Maliyet getirisi</span><b id="rRoi">%0</b></div></div>
         <div class="share-row" style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="nvWatchFromCalc()" style="display:inline-flex;align-items:center;gap:7px;background:var(--brand,#EA5B2A);color:#fff;border-color:var(--brand,#EA5B2A)">+ <span data-i18n="ca_watchSeed">Takibe al</span></button>
           <button class="btn" onclick="nvShareResult()" style="display:inline-flex;align-items:center;gap:7px">↗ <span data-i18n="ca_share">Sonucu paylaş</span></button>
-          <span class="sm muted" id="shareMsg" data-i18n="ca_shareHint">Gerçek kârını paylaş — başkaları da görsün</span>
+          <span class="sm muted" id="shareMsg" data-i18n="ca_watchSeedHint">Ücret kıpırdayınca ilk sen bil</span>
         </div>
       </div>
 
@@ -3917,6 +3918,28 @@ function nvShareResult(){
    if(navigator.share){ navigator.share({title:'Netvo',text:line,url:'https://netvo.co'}).catch(function(){}); }
    else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(line).then(done).catch(function(){}); }
    else { try{prompt('',line);}catch(e){} }
+ }catch(e){}
+}
+// Hesap → Radar köprüsü: hesapladığın pazaryeri+kategoriyi mevcut takip sistemine
+// ekler. Hesap için gelen kullanıcı farkında olmadan radara girer (mıknatıs → tutkal).
+try{Object.assign(I18N.tr,{ca_watchSeed:"Takibe al",ca_watchSeedHint:"Ücret kıpırdayınca ilk sen bil"});
+Object.assign(I18N.en,{ca_watchSeed:"Track this",ca_watchSeedHint:"Be first to know when fees move"});
+Object.assign(I18N.de,{ca_watchSeed:"Beobachten",ca_watchSeedHint:"Erfahre als Erster von Gebührenänderungen"});
+Object.assign(I18N.fr,{ca_watchSeed:"Suivre",ca_watchSeedHint:"Soyez le premier informé des changements"});
+Object.assign(I18N.es,{ca_watchSeed:"Seguir",ca_watchSeedHint:"Entérate primero cuando cambian las tarifas"});
+Object.assign(I18N.it,{ca_watchSeed:"Segui",ca_watchSeedHint:"Sii il primo a sapere quando cambiano"});}catch(e){}
+function nvWatchFromCalc(){
+ try{
+   var mk=(typeof current!=='undefined')?current:null;
+   if(!mk||typeof MK==='undefined'||!MK[mk]){return;}
+   var m=MK[mk], key=null;
+   if(m.cats&&m.cats.length){
+     var idx=+((document.getElementById('cat')||{}).value)||0;
+     var nm=(m.cats[idx]&&m.cats[idx][0])||'';
+     if(nm&&typeof enDogruKova==='function'){ var k=enDogruKova(nm); if(NORM.find(function(x){return x.k===k;})) key=k; }
+     if(!key){ key=(NORM.find(function(x){return pickCat(m,x.k).exact;})||{k:'genel'}).k; }
+   } else { key='genel'; }
+   if(typeof watchEkle==='function') watchEkle(mk,key);
  }catch(e){}
 }
 // Ana sayfa konu şeridi: var olan kategori sistemini (CATMAP/CATIC/CATCOLOR) canlı
