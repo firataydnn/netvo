@@ -1057,6 +1057,10 @@ try{ window.NETVO_SB=(window.supabase&&window.supabase.createClient)?window.supa
         <div class="big" id="rNet" role="status" aria-live="polite">0</div>
         <div class="band" id="rBand">—</div>
         <div class="subm"><div><span data-i18n="ca_marj">Kâr marjı</span><b id="rMarj">%0</b></div><div><span data-i18n="ca_roi">Maliyet getirisi</span><b id="rRoi">%0</b></div></div>
+        <div class="share-row" style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="nvShareResult()" style="display:inline-flex;align-items:center;gap:7px">↗ <span data-i18n="ca_share">Sonucu paylaş</span></button>
+          <span class="sm muted" id="shareMsg" data-i18n="ca_shareHint">Gerçek kârını paylaş — başkaları da görsün</span>
+        </div>
       </div>
 
       <div class="rescard" style="margin-top:16px">
@@ -3885,6 +3889,36 @@ function renderNewsSlider(){
  el.onmouseleave=nsAuto;
 }
 function renderNewsBanner(){const el=document.getElementById('newsBanner');if(!el)return;const L=NEWS.filter(a=>a.auto||LANG==='tr').slice().sort(byDateDesc);if(!L.length){el.style.display='none';return;}const a=L[0];const i=NEWS.indexOf(a);el.style.display='';el.setAttribute('onclick','openArticle('+i+')');el.innerHTML=`<span class="nb-tag">GÜNDEM</span><span class="nb-head">${_esc(a.t)}</span><span class="nb-go">Tüm haberler →</span>`;}
+// Hesap sonucunu paylaş: "gerçek kârım" kartını yerel paylaşım (mobil) ya da panoya
+// kopyalama (masaüstü) ile dışa taşır. Biri paylaşır, başkası Netvo'ya gelir — viral kapı.
+try{Object.assign(I18N.tr,{ca_share:"Sonucu paylaş",ca_shareHint:"Gerçek kârını paylaş — başkaları da görsün",ca_shareCopied:"Kopyalandı — yapıştır ve paylaş"});
+Object.assign(I18N.en,{ca_share:"Share result",ca_shareHint:"Share your real profit — let others see",ca_shareCopied:"Copied — paste and share"});
+Object.assign(I18N.de,{ca_share:"Ergebnis teilen",ca_shareHint:"Teile deinen echten Gewinn",ca_shareCopied:"Kopiert — einfügen und teilen"});
+Object.assign(I18N.fr,{ca_share:"Partager le résultat",ca_shareHint:"Partagez votre marge réelle",ca_shareCopied:"Copié — collez et partagez"});
+Object.assign(I18N.es,{ca_share:"Compartir resultado",ca_shareHint:"Comparte tu ganancia real",ca_shareCopied:"Copiado — pega y comparte"});
+Object.assign(I18N.it,{ca_share:"Condividi risultato",ca_shareHint:"Condividi il profitto reale",ca_shareCopied:"Copiato — incolla e condividi"});}catch(e){}
+function nvShareResult(){
+ try{
+   var g=function(id){var e=document.getElementById(id);return e?(e.value!=null&&e.tagName==='INPUT'?e.value:e.textContent):'';};
+   var net=(g('rNet')||'').trim(), marj=(g('rMarj')||'').trim();
+   var mkEl=document.getElementById('mkSel'), mk=(mkEl&&mkEl.selectedIndex>=0)?(mkEl.options[mkEl.selectedIndex].text||'').trim():'';
+   var price=(g('price')||'').trim(), cur=(g('cur1')||'₺').trim();
+   var L=(typeof LANG!=='undefined'?LANG:'tr');
+   var head=(mk?mk+' · ':'')+price+cur;
+   var line={
+     tr:head+' sattım — cebime '+net+cur+' kaldı ('+marj+' marj). Sen de gerçek kârını gör → netvo.co',
+     en:'Sold '+head+' — I kept '+net+cur+' ('+marj+' margin). See your real profit → netvo.co',
+     de:head+' verkauft — mir bleiben '+net+cur+' ('+marj+' Marge). Sieh deinen echten Gewinn → netvo.co',
+     fr:'Vendu '+head+' — il me reste '+net+cur+' ('+marj+' de marge). Voyez votre marge réelle → netvo.co',
+     es:'Vendí '+head+' — me quedaron '+net+cur+' ('+marj+' margen). Mira tu ganancia real → netvo.co',
+     it:'Venduto '+head+' — mi restano '+net+cur+' ('+marj+' margine). Vedi il profitto reale → netvo.co'
+   }[L]||('Sold '+head+' — kept '+net+cur+' → netvo.co');
+   var done=function(){var m=document.getElementById('shareMsg');if(m){var o=m.getAttribute('data-orig')||m.textContent;m.setAttribute('data-orig',o);m.textContent=(t('ca_shareCopied')||'Kopyalandı');setTimeout(function(){m.textContent=o;},2600);}};
+   if(navigator.share){ navigator.share({title:'Netvo',text:line,url:'https://netvo.co'}).catch(function(){}); }
+   else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(line).then(done).catch(function(){}); }
+   else { try{prompt('',line);}catch(e){} }
+ }catch(e){}
+}
 // Ana sayfa konu şeridi: var olan kategori sistemini (CATMAP/CATIC/CATCOLOR) canlı
 // sayılarla ana sayfaya taşır. Çipe tıklayınca o kategorinin Gündem'ine gider.
 // Motor/haber üretimi değişmez — yalnızca var olanı ziyaretçiye görünür kılar.
